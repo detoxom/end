@@ -1,0 +1,1021 @@
+﻿PRACTICAL 1(A):- Configuring OSPF (Single Area)
+DeviceInterfaceIP AddressSubnet MaskAreaR1Loopback110.1.1.1255.255.255.0Area 0R1FastEthernet0/010.1.200.1255.255.255.0Area 0R1Serial0/0/010.1.100.1255.255.255.0Area 0R2Loopback210.1.2.1255.255.255.0Area 0R2FastEthernet0/010.1.200.2255.255.255.0Area 0R2Serial0/0/010.1.100.2255.255.255.0Area 0R3Loopback310.1.3.1255.255.255.0Area 0R3FastEthernet0/010.1.200.3255.255.255.0Area 0
+R1 Configuration (Packet Tracer Format)
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+
+R1(config)#interface loopback1
+R1(config-if)#description Engineering Department
+R1(config-if)#ip address 10.1.1.1 255.255.255.0
+R1(config-if)#ip ospf network point-to-point
+R1(config-if)#exit
+
+R1(config)#interface fastethernet0/0
+R1(config-if)#ip address 10.1.200.1 255.255.255.0
+R1(config-if)#ip ospf cost 50
+R1(config-if)#ip ospf priority 10
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+R1(config)#interface serial0/0/0
+R1(config-if)#ip address 10.1.100.1 255.255.255.0
+R1(config-if)#clock rate 64000
+R1(config-if)#bandwidth 64
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+R1(config)#router ospf 1
+R1(config-router)#network 10.1.1.0 0.0.0.255 area 0
+R1(config-router)#network 10.1.100.0 0.0.0.255 area 0
+R1(config-router)#network 10.1.200.0 0.0.0.255 area 0
+R1(config-router)#end
+
+R1#write memory
+🔹 R2 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2
+
+R2(config)#interface loopback2
+R2(config-if)#description Marketing Department
+R2(config-if)#ip address 10.1.2.1 255.255.255.0
+R2(config-if)#ip ospf network point-to-point
+R2(config-if)#exit
+
+R2(config)#interface fastethernet0/0
+R2(config-if)#ip address 10.1.200.2 255.255.255.0
+R2(config-if)#ip ospf cost 50
+R2(config-if)#ip ospf priority 5
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/0
+R2(config-if)#ip address 10.1.100.2 255.255.255.0
+R2(config-if)#bandwidth 64
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#router ospf 1
+R2(config-router)#network 10.1.2.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.100.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.200.0 0.0.0.255 area 0
+R2(config-router)#end
+
+R2#write memory
+🔹 R3 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R3
+
+R3(config)#interface loopback3
+R3(config-if)#description Accounting Department
+R3(config-if)#ip address 10.1.3.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface fastethernet0/0
+R3(config-if)#ip address 10.1.200.3 255.255.255.0
+R3(config-if)#ip ospf cost 50
+R3(config-if)#no shutdown
+R3(config-if)#exit
+
+R3(config)#router ospf 1
+R3(config-router)#network 10.1.3.0 0.0.0.255 area 0
+R3(config-router)#network 10.1.200.0 0.0.0.255 area 0
+R3(config-router)#end
+
+R3#write memory
+🔹 Verification Commands
+Sab routers par run karo:
+show ip route
+show ip ospf neighbor
+show ip ospf interface brief
+show ip protocols
+
+
+PRACTICAL 1(B):- Multi-Area OSPF with Stub Areas and Authentication
+DeviceInterfaceIP AddressSubnet MaskAreaR1Loopback110.1.1.1255.255.255.0Area 0R1Serial0/0/010.1.12.1255.255.255.0Area 0R2Loopback210.1.2.1255.255.255.0Area 0R2Serial0/0/010.1.12.2255.255.255.0Area 0R2Serial0/0/110.1.23.2255.255.255.0Area 23R3Loopback310.1.3.1255.255.255.0Area 23R3Loopback20172.20.200.1255.255.255.0ExternalR3Serial0/0/110.1.23.3255.255.255.0Area 23
+R1 Configuration (Packet Tracer CLI)
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+
+R1(config)#interface loopback1
+R1(config-if)#description Engineering Department
+R1(config-if)#ip address 10.1.1.1 255.255.255.0
+R1(config-if)#ip ospf network point-to-point
+R1(config-if)#exit
+
+R1(config)#interface serial0/0/0
+R1(config-if)#ip address 10.1.12.1 255.255.255.0
+R1(config-if)#clock rate 64000
+R1(config-if)#ip ospf authentication message-digest
+R1(config-if)#ip ospf message-digest-key 1 md5 cisco
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+R1(config)#router ospf 1
+R1(config-router)#network 10.1.1.0 0.0.0.255 area 0
+R1(config-router)#network 10.1.12.0 0.0.0.255 area 0
+R1(config-router)#end
+
+R1#write memory
+🔹 R2 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2
+
+R2(config)#interface loopback2
+R2(config-if)#description Marketing Department
+R2(config-if)#ip address 10.1.2.1 255.255.255.0
+R2(config-if)#ip ospf network point-to-point
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/0
+R2(config-if)#ip address 10.1.12.2 255.255.255.0
+R2(config-if)#ip ospf authentication message-digest
+R2(config-if)#ip ospf message-digest-key 1 md5 cisco
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/1
+R2(config-if)#ip address 10.1.23.2 255.255.255.0
+R2(config-if)#ip ospf authentication
+R2(config-if)#ip ospf authentication-key cisco
+R2(config-if)#clock rate 64000
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#router ospf 1
+R2(config-router)#area 23 nssa no-summary
+R2(config-router)#network 10.1.2.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.12.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.23.0 0.0.0.255 area 23
+R2(config-router)#end
+
+R2#write memory
+🔹 R3 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R3
+
+R3(config)#interface loopback3
+R3(config-if)#description Accounting Department
+R3(config-if)#ip address 10.1.3.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface loopback20
+R3(config-if)#description Connection to another AS
+R3(config-if)#ip address 172.20.200.1 255.255.255.0
+R3(config-if)#exit
+
+R3(config)#interface serial0/0/1
+R3(config-if)#ip address 10.1.23.3 255.255.255.0
+R3(config-if)#ip ospf authentication
+R3(config-if)#ip ospf authentication-key cisco
+R3(config-if)#no shutdown
+R3(config-if)#exit
+
+R3(config)#router ospf 1
+R3(config-router)#area 23 nssa
+R3(config-router)#redistribute connected subnets
+R3(config-router)#network 10.1.3.0 0.0.0.255 area 23
+R3(config-router)#network 10.1.23.0 0.0.0.255 area 23
+R3(config-router)#end
+
+R3#write memory
+🔹 Verification Commands (Sab routers par)
+show ip ospf neighbor
+show ip route
+show ip ospf
+show ip ospf interface
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Practical 2(A):- OSPF Virtual Links and Area Summarization
+DeviceInterfaceIP AddressSubnet MaskAreaR1Loopback110.1.1.1255.255.255.0Area 0R1Loopback30172.30.30.1255.255.255.252InternetR1Serial0/0/010.1.12.1255.255.255.0Area 0R2Loopback210.1.2.1255.255.255.0Area 0R2Serial0/0/010.1.12.2255.255.255.0Area 0R2Serial0/0/110.1.23.2255.255.255.0Area 23R3Loopback310.1.3.1255.255.255.0Area 23R3Serial0/0/110.1.23.3255.255.255.0Area 23R3Loopback100192.168.100.1255.255.255.0Area 100R3Loopback101192.168.101.1255.255.255.0Area 100R3Loopback102192.168.102.1255.255.255.0Area 100R3Loopback103192.168.103.1255.255.255.0Area 100R1 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+
+R1(config)#interface loopback1
+R1(config-if)#ip address 10.1.1.1 255.255.255.0
+R1(config-if)#ip ospf network point-to-point
+R1(config-if)#exit
+
+R1(config)#interface loopback30
+R1(config-if)#ip address 172.30.30.1 255.255.255.252
+R1(config-if)#exit
+
+R1(config)#interface serial0/0/0
+R1(config-if)#ip address 10.1.12.1 255.255.255.0
+R1(config-if)#clock rate 64000
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+R1(config)#router ospf 1
+R1(config-router)#network 10.1.1.0 0.0.0.255 area 0
+R1(config-router)#network 10.1.12.0 0.0.0.255 area 0
+R1(config-router)#default-information originate always
+R1(config-router)#end
+🔹 R2 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2
+
+R2(config)#interface loopback2
+R2(config-if)#ip address 10.1.2.1 255.255.255.0
+R2(config-if)#ip ospf network point-to-point
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/0
+R2(config-if)#ip address 10.1.12.2 255.255.255.0
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/1
+R2(config-if)#ip address 10.1.23.2 255.255.255.0
+R2(config-if)#clock rate 64000
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#router ospf 1
+R2(config-router)#network 10.1.2.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.12.0 0.0.0.255 area 0
+R2(config-router)#network 10.1.23.0 0.0.0.255 area 23
+R2(config-router)#area 23 virtual-link 192.168.103.1
+R2(config-router)#end
+🔹 R3 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R3
+
+R3(config)#interface loopback3
+R3(config-if)#ip address 10.1.3.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface loopback100
+R3(config-if)#ip address 192.168.100.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface loopback101
+R3(config-if)#ip address 192.168.101.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface loopback102
+R3(config-if)#ip address 192.168.102.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface loopback103
+R3(config-if)#ip address 192.168.103.1 255.255.255.0
+R3(config-if)#ip ospf network point-to-point
+R3(config-if)#exit
+
+R3(config)#interface serial0/0/1
+R3(config-if)#ip address 10.1.23.3 255.255.255.0
+R3(config-if)#no shutdown
+R3(config-if)#exit
+
+R3(config)#router ospf 1
+R3(config-router)#network 10.1.3.0 0.0.0.255 area 23
+R3(config-router)#network 10.1.23.0 0.0.0.255 area 23
+R3(config-router)#network 192.168.100.0 0.0.0.3 area 100
+R3(config-router)#area 23 virtual-link 10.1.2.1
+R3(config-router)#area 100 range 192.168.100.0 255.255.252.0
+R3(config-router)#end
+🔹 Verification Commands
+Sab routers par run karo:
+show ip ospf neighbor
+show ip route
+show ip ospf interface
+show ip ospf database
+
+
+
+
+
+
+
+
+
+
+
+
+
+Practical 2(B) :-OSPF over Frame Relay
+DeviceInterfaceIP AddressSubnet MaskNetworkHQLoopback110.1.1.1255.255.255.0HQ LANHQSerial0/0/110.1.123.1255.255.255.0Frame RelayEASTLoopback210.1.2.1255.255.255.0EAST LANEASTSerial0/0/110.1.123.2255.255.255.0Frame RelayEASTFastEthernet0/010.1.23.2255.255.255.0EAST-WEST LANWESTLoopback310.1.3.1255.255.255.0WEST LANWESTSerial0/0/010.1.123.3255.255.255.0Frame RelayWESTFastEthernet0/010.1.23.3255.255.255.0EAST-WEST LAN
+Router HQ (R1) Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname HQ
+
+HQ(config)#interface loopback1
+HQ(config-if)#ip address 10.1.1.1 255.255.255.0
+HQ(config-if)#exit
+
+HQ(config)#interface serial0/0/1
+HQ(config-if)#ip address 10.1.123.1 255.255.255.0
+HQ(config-if)#encapsulation frame-relay
+HQ(config-if)#no frame-relay inverse-arp
+HQ(config-if)#frame-relay map ip 10.1.123.2 102
+HQ(config-if)#frame-relay map ip 10.1.123.3 103
+HQ(config-if)#no shutdown
+HQ(config-if)#exit
+
+HQ(config)#router ospf 1
+HQ(config-router)#network 10.1.1.0 0.0.0.255 area 0
+HQ(config-router)#network 10.1.123.0 0.0.0.255 area 0
+HQ(config-router)#end
+🔹 Router EAST (R2) Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname EAST
+
+EAST(config)#interface loopback2
+EAST(config-if)#ip address 10.1.2.1 255.255.255.0
+EAST(config-if)#exit
+
+EAST(config)#interface serial0/0/1
+EAST(config-if)#ip address 10.1.123.2 255.255.255.0
+EAST(config-if)#encapsulation frame-relay
+EAST(config-if)#clock rate 64000
+EAST(config-if)#no frame-relay inverse-arp
+EAST(config-if)#frame-relay map ip 10.1.123.1 201
+EAST(config-if)#frame-relay map ip 10.1.123.3 201
+EAST(config-if)#no shutdown
+EAST(config-if)#exit
+
+EAST(config)#interface fastethernet0/0
+EAST(config-if)#ip address 10.1.23.2 255.255.255.0
+EAST(config-if)#no shutdown
+EAST(config-if)#exit
+
+EAST(config)#router ospf 1
+EAST(config-router)#network 10.1.2.0 0.0.0.255 area 0
+EAST(config-router)#network 10.1.123.0 0.0.0.255 area 0
+EAST(config-router)#network 10.1.23.0 0.0.0.255 area 0
+EAST(config-router)#end
+🔹 Router WEST (R4) Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname WEST
+
+WEST(config)#interface loopback3
+WEST(config-if)#ip address 10.1.3.1 255.255.255.0
+WEST(config-if)#exit
+
+WEST(config)#interface serial0/0/0
+WEST(config-if)#ip address 10.1.123.3 255.255.255.0
+WEST(config-if)#encapsulation frame-relay
+WEST(config-if)#no frame-relay inverse-arp
+WEST(config-if)#frame-relay map ip 10.1.123.1 301
+WEST(config-if)#frame-relay map ip 10.1.123.2 301
+WEST(config-if)#no shutdown
+WEST(config-if)#exit
+
+WEST(config)#interface fastethernet0/0
+WEST(config-if)#ip address 10.1.23.3 255.255.255.0
+WEST(config-if)#no shutdown
+WEST(config-if)#exit
+
+WEST(config)#router ospf 1
+WEST(config-router)#network 10.1.3.0 0.0.0.255 area 0
+WEST(config-router)#network 10.1.123.0 0.0.0.255 area 0
+WEST(config-router)#network 10.1.23.0 0.0.0.255 area 0
+WEST(config-router)#end
+🔹 Frame Relay Switch (FRS / R3) Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname FRS
+FRS(config)#frame-relay switching
+
+FRS(config)#interface serial0/0/0
+FRS(config-if)#no ip address
+FRS(config-if)#encapsulation frame-relay
+FRS(config-if)#frame-relay intf-type dce
+FRS(config-if)#frame-relay route 102 interface serial0/0/1 201
+FRS(config-if)#frame-relay route 103 interface serial0/1/0 301
+FRS(config-if)#no shutdown
+FRS(config-if)#exit
+
+FRS(config)#interface serial0/0/1
+FRS(config-if)#no ip address
+FRS(config-if)#encapsulation frame-relay
+FRS(config-if)#frame-relay intf-type dce
+FRS(config-if)#frame-relay route 201 interface serial0/0/0 102
+FRS(config-if)#no shutdown
+FRS(config-if)#exit
+
+FRS(config)#interface serial0/1/0
+FRS(config-if)#no ip address
+FRS(config-if)#encapsulation frame-relay
+FRS(config-if)#frame-relay intf-type dce
+FRS(config-if)#frame-relay route 301 interface serial0/0/0 103
+FRS(config-if)#no shutdown
+FRS(config-if)#end
+🔹 OSPF Network Type Change (Point-to-Multipoint)
+HQ(config)#interface serial0/0/1
+HQ(config-if)#ip ospf network point-to-multipoint
+
+EAST(config)#interface serial0/0/1
+EAST(config-if)#ip ospf network point-to-multipoint
+
+WEST(config)#interface serial0/0/0
+WEST(config-if)#ip ospf network point-to-multipoint
+🔹 Verification Commands
+show ip ospf neighbor
+show ip route
+show frame-relay map
+show ip ospf interface
+
+
+
+
+Practical 3(A):- Redistribution Between RIP and OSPF
+DeviceInterfaceIP AddressSubnet MaskNetworkProtocolR1Loopback48192.168.48.1255.255.255.0192.168.48.0RIPR1Loopback49192.168.49.1255.255.255.0192.168.49.0RIPR1Loopback50192.168.50.1255.255.255.0192.168.50.0RIPR1Loopback51192.168.51.1255.255.255.0192.168.51.0RIPR1Loopback70192.168.70.1255.255.255.0192.168.70.0RIPR1Serial0/0/0172.16.12.1255.255.255.0172.16.12.0RIPR2Loopback0172.16.2.1255.255.255.0172.16.2.0RIPR2Loopback10172.16.10.1255.255.255.0172.16.10.0RIPR2Serial0/0/0172.16.12.2255.255.255.0172.16.12.0RIPR2Serial0/0/1172.16.23.2255.255.255.0172.16.23.0OSPFR3Loopback20172.16.3.1255.255.255.0172.16.3.0OSPFR3Loopback30192.168.20.1255.255.255.0192.168.20.0OSPFR3Loopback40192.168.30.1255.255.255.0192.168.30.0OSPFR3Loopback50192.168.40.1255.255.255.0192.168.40.0OSPFR3Serial0/0/1172.16.23.3255.255.255.0172.16.23.0OSPFR1 Configuration (RIP Router)
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+
+R1(config)#interface loopback48
+R1(config-if)#ip address 192.168.48.1 255.255.255.0
+R1(config-if)#exit
+
+R1(config)#interface loopback49
+R1(config-if)#ip address 192.168.49.1 255.255.255.0
+R1(config-if)#exit
+
+R1(config)#interface loopback50
+R1(config-if)#ip address 192.168.50.1 255.255.255.0
+R1(config-if)#exit
+
+R1(config)#interface loopback51
+R1(config-if)#ip address 192.168.51.1 255.255.255.0
+R1(config-if)#exit
+
+R1(config)#interface loopback70
+R1(config-if)#ip address 192.168.70.1 255.255.255.0
+R1(config-if)#exit
+
+R1(config)#interface serial0/0/0
+R1(config-if)#ip address 172.16.12.1 255.255.255.0
+R1(config-if)#clock rate 64000
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+R1(config)#router rip
+R1(config-router)#version 2
+R1(config-router)#no auto-summary
+R1(config-router)#network 172.16.0.0
+R1(config-router)#network 192.168.48.0
+R1(config-router)#network 192.168.49.0
+R1(config-router)#network 192.168.50.0
+R1(config-router)#network 192.168.51.0
+R1(config-router)#network 192.168.70.0
+R1(config-router)#end
+🔹 R2 Configuration (RIP + OSPF Router)
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2
+
+R2(config)#interface loopback0
+R2(config-if)#ip address 172.16.2.1 255.255.255.0
+R2(config-if)#exit
+
+R2(config)#interface loopback10
+R2(config-if)#ip address 172.16.10.1 255.255.255.0
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/0
+R2(config-if)#ip address 172.16.12.2 255.255.255.0
+R2(config-if)#no shutdown
+R2(config-if)#exit
+
+R2(config)#interface serial0/0/1
+R2(config-if)#ip address 172.16.23.2 255.255.255.0
+R2(config-if)#clock rate 64000
+R2(config-if)#no shutdown
+R2(config-if)#exit
+RIP on R2
+R2(config)#router rip
+R2(config-router)#version 2
+R2(config-router)#no auto-summary
+R2(config-router)#network 172.16.0.0
+R2(config-router)#exit
+OSPF on R2
+R2(config)#router ospf 1
+R2(config-router)#network 172.16.23.0 0.0.0.255 area 0
+R2(config-router)#exit
+Redistribution
+R2(config)#router rip
+R2(config-router)#redistribute ospf 1 metric 4
+R2(config-router)#exit
+
+R2(config)#router ospf 1
+R2(config-router)#redistribute rip subnets
+R2(config-router)#end
+
+🔹 R3 Configuration (OSPF Router)
+Router>enable
+Router#configure terminal
+Router(config)#hostname R3
+
+R3(config)#interface loopback20
+R3(config-if)#ip address 172.16.3.1 255.255.255.0
+R3(config-if)#exit
+
+R3(config)#interface loopback30
+R3(config-if)#ip address 192.168.20.1 255.255.255.0
+R3(config-if)#exit
+
+R3(config)#interface loopback40
+R3(config-if)#ip address 192.168.30.1 255.255.255.0
+R3(config-if)#exit
+
+R3(config)#interface loopback50
+R3(config-if)#ip address 192.168.40.1 255.255.255.0
+R3(config-if)#exit
+
+R3(config)#interface serial0/0/1
+R3(config-if)#ip address 172.16.23.3 255.255.255.0
+R3(config-if)#no shutdown
+R3(config-if)#exit
+OSPF Configuration
+R3(config)#router ospf 1
+R3(config-router)#network 172.16.23.0 0.0.0.255 area 0
+R3(config-router)#network 172.16.3.0 0.0.0.255 area 0
+R3(config-router)#network 192.168.20.0 0.0.0.255 area 0
+R3(config-router)#network 192.168.30.0 0.0.0.255 area 0
+R3(config-router)#network 192.168.40.0 0.0.0.255 area 0
+R3(config-router)#end
+🔹 Verification Commands
+show ip route
+show ip rip database
+show ip ospf neighbor
+show ip protocols
+
+
+
+
+
+Practical 3(B):- Manipulating Administrative Distances
+DeviceInterfaceIP AddressSubnet MaskNetworkVLANProtocolAdministrative DistanceR1Loopback1172.16.1.1255.255.255.0172.16.1.0—RIP / OSPFRIP-120 / OSPF-110R1Loopback101192.168.101.1255.255.255.0192.168.101.0—RIP / OSPFRIP-120 / OSPF-110R1FastEthernet0/0172.16.12.1255.255.255.0172.16.12.0VLAN 12RIP / OSPFRIP-120 / OSPF-110R1Serial0/0/1172.16.13.1255.255.255.0172.16.13.0—RIP / OSPFRIP-120 / OSPF-110R2Loopback2172.16.2.1255.255.255.0172.16.2.0—RIP / OSPFRIP-120 / OSPF-110R2Loopback102192.168.102.1255.255.255.0192.168.102.0—RIP / OSPFRIP-120 / OSPF-110R2FastEthernet0/0172.16.12.2255.255.255.0172.16.12.0VLAN 12RIP / OSPFRIP-120 / OSPF-110R2FastEthernet0/1172.16.23.2255.255.255.0172.16.23.0VLAN 23RIP / OSPFRIP-120 / OSPF-110R3Loopback3172.16.3.1255.255.255.0172.16.3.0—RIP / OSPFRIP-120 / OSPF-110R3Loopback103192.168.103.1255.255.255.0192.168.103.0—RIP / OSPFRIP-120 / OSPF-110R3FastEthernet0/0172.16.23.3255.255.255.0172.16.23.0VLAN 23RIP / OSPFRIP-120 / OSPF-110R3Serial0/0/0172.16.13.3255.255.255.0172.16.13.0—RIP / OSPFRIP-120 / OSPF-110R1 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R1
+
+R1(config)#interface loopback1
+R1(config-if)#ip address 172.16.1.1 255.255.255.0
+
+R1(config)#interface loopback101
+R1(config-if)#ip address 192.168.101.1 255.255.255.0
+
+R1(config)#interface fastethernet0/0
+R1(config-if)#ip address 172.16.12.1 255.255.255.0
+R1(config-if)#no shutdown
+
+R1(config)#interface serial0/0/1
+R1(config-if)#ip address 172.16.13.1 255.255.255.0
+R1(config-if)#bandwidth 64
+R1(config-if)#no shutdown
+🔹 R2 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R2
+
+R2(config)#interface loopback2
+R2(config-if)#ip address 172.16.2.1 255.255.255.0
+
+R2(config)#interface loopback102
+R2(config-if)#ip address 192.168.102.1 255.255.255.0
+
+R2(config)#interface fastethernet0/0
+R2(config-if)#ip address 172.16.12.2 255.255.255.0
+R2(config-if)#no shutdown
+
+R2(config)#interface fastethernet0/1
+R2(config-if)#ip address 172.16.23.2 255.255.255.0
+R2(config-if)#no shutdown
+🔹 R3 Configuration
+Router>enable
+Router#configure terminal
+Router(config)#hostname R3
+
+R3(config)#interface loopback3
+R3(config-if)#ip address 172.16.3.1 255.255.255.0
+
+R3(config)#interface loopback103
+R3(config-if)#ip address 192.168.103.1 255.255.255.0
+
+R3(config)#interface fastethernet0/0
+R3(config-if)#ip address 172.16.23.3 255.255.255.0
+R3(config-if)#no shutdown
+
+R3(config)#interface serial0/0/0
+R3(config-if)#ip address 172.16.13.3 255.255.255.0
+R3(config-if)#bandwidth 64
+R3(config-if)#clock rate 64000
+R3(config-if)#no shutdown
+🔹 Switch VLAN Configuration
+Switch>enable
+Switch#configure terminal
+
+Switch(config)#vlan 12
+Switch(config-vlan)#name R1-R2
+
+Switch(config)#vlan 23
+Switch(config-vlan)#name R2-R3
+Assign ports
+Switch(config)#interface fastethernet0/1
+Switch(config-if)#switchport mode access
+Switch(config-if)#switchport access vlan 12
+
+Switch(config)#interface fastethernet0/2
+Switch(config-if)#switchport mode access
+Switch(config-if)#switchport access vlan 12
+
+Switch(config)#interface fastethernet0/3
+Switch(config-if)#switchport mode access
+Switch(config-if)#switchport access vlan 23
+
+Switch(config)#interface fastethernet0/4
+Switch(config-if)#switchport mode access
+Switch(config-if)#switchport access vlan 23
+🔹 RIP Configuration (All Routers)
+R1
+R1(config)#router rip
+R1(config-router)#version 2
+R1(config-router)#no auto-summary
+R1(config-router)#network 172.16.0.0
+R1(config-router)#network 192.168.101.0
+R2
+R2(config)#router rip
+R2(config-router)#version 2
+R2(config-router)#no auto-summary
+R2(config-router)#network 172.16.0.0
+R2(config-router)#network 192.168.102.0
+R3
+R3(config)#router rip
+R3(config-router)#version 2
+R3(config-router)#no auto-summary
+R3(config-router)#network 172.16.0.0
+R3(config-router)#network 192.168.103.0
+🔹 OSPF Configuration
+R1
+R1(config)#interface loopback1
+R1(config-if)#ip ospf network point-to-point
+
+R1(config)#interface loopback101
+R1(config-if)#ip ospf network point-to-point
+
+R1(config)#router ospf 1
+R1(config-router)#network 172.16.0.0 0.0.255.255 area 0
+R1(config-router)#network 192.168.101.0 0.0.0.255 area 0
+R2
+R2(config)#interface loopback2
+R2(config-if)#ip ospf network point-to-point
+
+R2(config)#interface loopback102
+R2(config-if)#ip ospf network point-to-point
+
+R2(config)#router ospf 1
+R2(config-router)#network 172.16.0.0 0.0.255.255 area 0
+R2(config-router)#network 192.168.102.0 0.0.0.255 area 0
+R3
+R3(config)#interface loopback3
+R3(config-if)#ip ospf network point-to-point
+
+R3(config)#interface loopback103
+R3(config-if)#ip ospf network point-to-point
+
+R3(config)#router ospf 1
+R3(config-router)#network 172.16.0.0 0.0.255.255 area 0
+R3(config-router)#network 192.168.103.0 0.0.0.255 area 0
+🔹 Change Administrative Distance
+Change RIP distance to 100
+R1(config)#router rip
+R1(config-router)#distance 100
+
+R2(config)#router rip
+R2(config-router)#distance 100
+
+R3(config)#router rip
+R3(config-router)#distance 100
+🔹 Change OSPF distance
+R1(config)#router ospf 1
+R1(config-router)#distance 85 192.168.100.0 0.0.3.255
+
+R2(config)#router ospf 1
+R2(config-router)#distance 85 192.168.100.0 0.0.3.255
+
+R3(config)#router ospf 1
+R3(config-router)#distance 85 192.168.100.0 0.0.3.255
+🔹 Access-list Distance Configuration
+R1(config)#access-list 1 permit 172.16.0.0 0.0.255.255
+R1(config)#router rip
+R1(config-router)#distance 65 0.0.0.0 255.255.255.255 1
+
+R2(config)#access-list 1 permit 172.16.0.0 0.0.255.255
+R2(config)#router rip
+R2(config-router)#distance 65 0.0.0.0 255.255.255.255 1
+
+R3(config)#access-list 1 permit 172.16.0.0 0.0.255.255
+R3(config)#router rip
+R3(config-router)#distance 65 0.0.0.0 255.255.255.255 1
+🔹 Verification Commands
+show ip route
+show ip protocols
+show ip ospf neighbor
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Practical 4(A):- Configuring BGP with Default Routing
+DeviceAS NumberInterfaceIP AddressSubnet MaskNetworkRoleISP1 (R1)AS 200Loopback010.1.1.1255.255.255.010.1.1.0ISP NetworkISP1AS 200Serial0/0/010.0.0.1255.255.255.25210.0.0.0Link to ITAITA (R2)AS 100Loopback0192.168.1.1255.255.255.0192.168.1.0ITA Internal NetworkITAAS 100Loopback1192.168.0.1255.255.255.0192.168.0.0ITA Internal NetworkITAAS 100Serial0/0/010.0.0.2255.255.255.25210.0.0.0Link to ISP1ITAAS 100Serial0/0/1172.16.0.2255.255.255.252172.16.0.0Link to ISP2ISP2 (R3)AS 300Loopback0172.16.1.1255.255.255.0172.16.1.0ISP NetworkISP2AS 300Serial0/0/1172.16.0.1255.255.255.252172.16.0.0Link to ITAR1 Configuration (ISP1 – AS 200)
+Router>enable
+Router#configure terminal
+Router(config)#hostname ISP1
+
+ISP1(config)#interface loopback0
+ISP1(config-if)#ip address 10.1.1.1 255.255.255.0
+
+ISP1(config)#interface serial0/0/0
+ISP1(config-if)#ip address 10.0.0.1 255.255.255.252
+ISP1(config-if)#clock rate 128000
+ISP1(config-if)#no shutdown
+BGP Configuration
+ISP1(config)#router bgp 200
+ISP1(config-router)#neighbor 10.0.0.2 remote-as 100
+ISP1(config-router)#network 10.1.1.0 mask 255.255.255.0
+🔹 R2 Configuration (ITA – AS 100)
+Router>enable
+Router#configure terminal
+Router(config)#hostname ITA
+
+ITA(config)#interface loopback0
+ITA(config-if)#ip address 192.168.1.1 255.255.255.0
+
+ITA(config)#interface loopback1
+ITA(config-if)#ip address 192.168.0.1 255.255.255.0
+
+ITA(config)#interface serial0/0/0
+ITA(config-if)#ip address 10.0.0.2 255.255.255.252
+ITA(config-if)#no shutdown
+
+ITA(config)#interface serial0/0/1
+ITA(config-if)#ip address 172.16.0.2 255.255.255.252
+ITA(config-if)#clock rate 128000
+ITA(config-if)#no shutdown
+BGP Configuration
+ITA(config)#router bgp 100
+ITA(config-router)#neighbor 10.0.0.1 remote-as 200
+ITA(config-router)#neighbor 172.16.0.1 remote-as 300
+ITA(config-router)#network 192.168.1.0
+ITA(config-router)#network 192.168.0.0
+🔹 R3 Configuration (ISP2 – AS 300)
+Router>enable
+Router#configure terminal
+Router(config)#hostname ISP2
+
+ISP2(config)#interface loopback0
+ISP2(config-if)#ip address 172.16.1.1 255.255.255.0
+
+ISP2(config)#interface serial0/0/0
+ISP2(config-if)#ip address 172.16.0.1 255.255.255.252
+ISP2(config-if)#no shutdown
+BGP Configuration
+ISP2(config)#router bgp 300
+ISP2(config-router)#neighbor 172.16.0.2 remote-as 100
+ISP2(config-router)#network 172.16.1.0 mask 255.255.255.0
+🔹 Default Route Configuration (ITA Router)
+Primary route (ISP1)
+ITA(config)#ip route 0.0.0.0 0.0.0.0 10.0.0.1
+Backup route (ISP2)
+ITA(config)#ip route 0.0.0.0 0.0.0.0 172.16.0.1 220
+Yaha 220 administrative distance backup route ke liye use hoti hai. 
+🔹 Verification Commands
+show ip bgp
+show ip route
+show ip bgp summary
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Practical 4(B):- Configuring BGP Using the AS_PATH Attribute
+DeviceAS NumberInterfaceIP AddressSubnet MaskNetworkBGP NeighborRemote ASPurposeSanJose (R1)AS 100Loopback010.1.1.1255.255.255.010.1.1.0192.168.1.6300Advertise local networkSanJoseAS 100Serial0/0/0192.168.1.5255.255.255.252192.168.1.4ISP300Link to ISPISP (R2)AS 300Loopback010.2.2.1255.255.255.010.2.2.0192.168.1.5100ISP NetworkISPAS 300Serial0/0/0192.168.1.6255.255.255.252192.168.1.4SanJose100Link to R1ISPAS 300Serial0/0/1172.24.1.17255.255.255.252172.24.1.16CustRtr65000Link to CustomerCustRtr (R3)AS 65000Loopback010.3.3.1255.255.255.010.3.3.0172.24.1.17300Customer NetworkCustRtrAS 65000Serial0/0/1172.24.1.18255.255.255.252172.24.1.16ISP300Link to ISP
+R1 Configuration (SanJose – AS 100)
+Router>enable
+Router#configure terminal
+Router(config)#hostname SanJose
+
+SanJose(config)#interface loopback0
+SanJose(config-if)#ip address 10.1.1.1 255.255.255.0
+
+SanJose(config)#interface serial0/0/0
+SanJose(config-if)#ip address 192.168.1.5 255.255.255.252
+SanJose(config-if)#clock rate 128000
+SanJose(config-if)#no shutdown
+BGP Configuration
+SanJose(config)#router bgp 100
+SanJose(config-router)#neighbor 192.168.1.6 remote-as 300
+SanJose(config-router)#network 10.1.1.0 mask 255.255.255.0
+🔹 R2 Configuration (ISP – AS 300)
+Router>enable
+Router#configure terminal
+Router(config)#hostname ISP
+
+ISP(config)#interface loopback0
+ISP(config-if)#ip address 10.2.2.1 255.255.255.0
+
+ISP(config)#interface serial0/0/0
+ISP(config-if)#ip address 192.168.1.6 255.255.255.252
+ISP(config-if)#no shutdown
+
+ISP(config)#interface serial0/0/1
+ISP(config-if)#ip address 172.24.1.17 255.255.255.252
+ISP(config-if)#clock rate 128000
+ISP(config-if)#no shutdown
+BGP Configuration
+ISP(config)#router bgp 300
+ISP(config-router)#neighbor 192.168.1.5 remote-as 100
+ISP(config-router)#neighbor 172.24.1.18 remote-as 65000
+ISP(config-router)#network 10.2.2.0 mask 255.255.255.0
+🔹 R3 Configuration (CustRtr – AS 65000)
+Router>enable
+Router#configure terminal
+Router(config)#hostname CustRtr
+
+CustRtr(config)#interface loopback0
+CustRtr(config-if)#ip address 10.3.3.1 255.255.255.0
+
+CustRtr(config)#interface serial0/0/1
+CustRtr(config-if)#ip address 172.24.1.18 255.255.255.252
+CustRtr(config-if)#no shutdown
+BGP Configuration
+CustRtr(config)#router bgp 65000
+CustRtr(config-router)#neighbor 172.24.1.17 remote-as 300
+CustRtr(config-router)#network 10.3.3.0 mask 255.255.255.0
+🔹 Remove Private AS Numbers
+ISP router par:
+ISP(config)#router bgp 300
+ISP(config-router)#neighbor 192.168.1.5 remove-private-as
+Isse private AS (65000) external network ko advertise nahi hoga. 
+🔹 AS_PATH Filtering
+Create AS_PATH access list
+ISP(config)#ip as-path access-list 1 deny ^100$
+ISP(config)#ip as-path access-list 1 permit .*
+Apply filter
+ISP(config)#router bgp 300
+ISP(config-router)#neighbor 172.24.1.18 filter-list 1 out
+Isse AS 100 se aane wale routes CustRtr ko forward nahi honge. 
+🔹 Reset BGP Session
+ISP#clear ip bgp *
+🔹 Verification Commands
+show ip bgp
+show ip route
+show ip bgp neighbors
+show ip bgp regexp ^100$
+
+
+
+
+
+
+
+
+
+
+
+Practical 4(C) BGP Route Reflectors and Route Filters
+DeviceASInterfaceIP AddressSubnet MaskNetworkBGP NeighborRoleSanJose1 (R1)100Serial0/0/0192.168.1.5255.255.255.252192.168.1.4192.168.1.6RR ClientSanJose2 (R2)100Loopback010.2.2.1255.255.255.010.2.2.0—Route ReflectorSanJose2100Serial0/0/0192.168.1.6255.255.255.252192.168.1.4192.168.1.5RR Client LinkSanJose2100Serial0/0/1172.24.1.17255.255.255.0172.24.1.0172.24.1.18RR Client LinkSanJose3 (R3)100Serial0/0/1172.24.1.18255.255.255.0172.24.1.0172.24.1.17RR ClientSanJose3100Loopback0198.133.219.1255.255.255.0198.133.219.0—Advertised NetworkR1 Configuration (SanJose1)
+Router>enable
+Router#configure terminal
+Router(config)#hostname SanJose1
+
+SanJose1(config)#interface serial0/0/0
+SanJose1(config-if)#ip address 192.168.1.5 255.255.255.252
+SanJose1(config-if)#clock rate 128000
+SanJose1(config-if)#no shutdown
+RIP Configuration
+SanJose1(config)#router rip
+SanJose1(config-router)#version 2
+SanJose1(config-router)#no auto-summary
+SanJose1(config-router)#network 192.168.1.0
+BGP Configuration
+SanJose1(config)#router bgp 100
+SanJose1(config-router)#neighbor 192.168.1.6 remote-as 100
+🔹 R2 Configuration (SanJose2 – Route Reflector)
+Router>enable
+Router#configure terminal
+Router(config)#hostname SanJose2
+
+SanJose2(config)#interface loopback0
+SanJose2(config-if)#ip address 10.2.2.1 255.255.255.0
+
+SanJose2(config)#interface serial0/0/0
+SanJose2(config-if)#ip address 192.168.1.6 255.255.255.252
+SanJose2(config-if)#no shutdown
+
+SanJose2(config)#interface serial0/0/1
+SanJose2(config-if)#ip address 172.24.1.17 255.255.255.0
+SanJose2(config-if)#clock rate 128000
+SanJose2(config-if)#no shutdown
+RIP Configuration
+SanJose2(config)#router rip
+SanJose2(config-router)#version 2
+SanJose2(config-router)#no auto-summary
+SanJose2(config-router)#network 192.168.1.0
+SanJose2(config-router)#network 172.24.0.0
+SanJose2(config-router)#network 10.0.0.0
+BGP Configuration
+SanJose2(config)#router bgp 100
+SanJose2(config-router)#neighbor 192.168.1.5 remote-as 100
+SanJose2(config-router)#neighbor 172.24.1.18 remote-as 100
+Route Reflector Commands
+SanJose2(config-router)#neighbor 192.168.1.5 route-reflector-client
+SanJose2(config-router)#neighbor 172.24.1.18 route-reflector-client
+SanJose2 RR server ban jata hai aur dono routers RR clients ho jate hain. 
+🔹 R3 Configuration (SanJose3)
+Router>enable
+Router#configure terminal
+Router(config)#hostname SanJose3
+
+SanJose3(config)#interface serial0/0/1
+SanJose3(config-if)#ip address 172.24.1.18 255.255.255.0
+SanJose3(config-if)#no shutdown
+RIP Configuration
+SanJose3(config)#router rip
+SanJose3(config-router)#version 2
+SanJose3(config-router)#no auto-summary
+SanJose3(config-router)#network 172.24.0.0
+BGP Configuration
+SanJose3(config)#router bgp 100
+SanJose3(config-router)#neighbor 172.24.1.17 remote-as 100
+🔹 Inject Network into BGP
+SanJose3(config)#interface loopback0
+SanJose3(config-if)#ip address 198.133.219.1 255.255.255.0
+
+SanJose3(config)#router bgp 100
+SanJose3(config-router)#network 198.133.219.0
+Isse external route BGP me inject hota hai. 
+🔹 Aggregate Route (Summary Route)
+SanJose3(config)#router bgp 100
+SanJose3(config-router)#aggregate-address 198.0.0.0 255.0.0.0
+Ye 198.0.0.0/8 supernet route advertise karega. 
+🔹 Prefix List Filter
+SanJose2(config)#ip prefix-list SUPERNETONLY permit 198.0.0.0/8
+
+SanJose2(config)#router bgp 100
+SanJose2(config-router)#neighbor 192.168.1.5 prefix-list SUPERNETONLY out
+Isse specific route filter ho jayega aur sirf summary route advertise hoga. 
+🔹 Verification Commands
+show ip route
+show ip bgp
+show ip bgp neighbors
+show ip protocols
+
